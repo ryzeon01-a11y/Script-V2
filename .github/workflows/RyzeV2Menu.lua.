@@ -1,0 +1,208 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+
+-- --- CONFIGURAÇÕES DE COORDENADAS ---
+local Coords = {
+    Base = Vector3.new(77.48, 3.39, -0.46),
+    Secret = Vector3.new(2379.70, 3.29, -5.30),
+    Celestial = Vector3.new(2720.84, 3.29, -1.94)
+}
+
+-- --- SISTEMA DE SOM (Volume 10) ---
+local function playClickSound()
+    local sound = Instance.new("Sound")
+    sound.SoundId = "rbxassetid://6895076266"
+    sound.Volume = 10
+    sound.Parent = player.Character or workspace
+    sound:Play()
+    game:GetService("Debris"):AddItem(sound, 1)
+end
+
+-- --- INTERFACE ---
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "Ryze_V2_Final_Script"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- 1. Botão de Abrir (Configurações Pedidas)
+local openBtn = Instance.new("TextButton")
+openBtn.Size = UDim2.new(0, 70, 0, 70)
+openBtn.Position = UDim2.new(0, 15, 0.5, -35)
+openBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+openBtn.Text = "🤣"
+openBtn.TextSize = 30
+openBtn.Visible = false -- Começa falso porque o menu abre direto
+openBtn.Active = true
+openBtn.Draggable = true
+openBtn.Parent = screenGui
+
+local btnCorner = Instance.new("UICorner", openBtn)
+btnCorner.CornerRadius = UDim.new(1, 0)
+
+-- Borda RGB Fina no Botão
+local btnUIStroke = Instance.new("UIStroke", openBtn)
+btnUIStroke.Thickness = 2
+btnUIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+-- Texto V2 Grande com Contorno Branco
+local v2Label = Instance.new("TextLabel")
+v2Label.Size = UDim2.new(1, 0, 0, 20)
+v2Label.Position = UDim2.new(0, 0, 0.68, 0)
+v2Label.BackgroundTransparency = 1
+v2Label.Text = "V2"
+v2Label.TextColor3 = Color3.fromRGB(255, 255, 255)
+v2Label.Font = Enum.Font.FredokaOne
+v2Label.TextSize = 18
+v2Label.Parent = openBtn
+
+local v2Stroke = Instance.new("UIStroke", v2Label)
+v2Stroke.Thickness = 1.8
+v2Stroke.Color = Color3.fromRGB(255, 255, 255)
+
+-- 2. Janela Principal (Aparece Primeiro)
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 260, 0, 320)
+mainFrame.Position = UDim2.new(0.5, -130, 0.3, 0)
+mainFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+mainFrame.Visible = true 
+mainFrame.ClipsDescendants = true
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Parent = screenGui
+Instance.new("UICorner", mainFrame)
+
+local canvasGroup = Instance.new("CanvasGroup", mainFrame)
+canvasGroup.Size = UDim2.new(1, 0, 1, 0)
+canvasGroup.BackgroundTransparency = 1
+canvasGroup.GroupTransparency = 0
+
+-- Botão de Fechar Vermelho
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 30, 0, 30)
+closeBtn.Position = UDim2.new(1, -35, 0, 10)
+closeBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+closeBtn.Text = "X"
+closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextSize = 18
+closeBtn.Parent = mainFrame
+Instance.new("UICorner", closeBtn)
+
+-- --- ANIMAÇÃO SUAVE ---
+local function toggleMenu(show)
+    playClickSound()
+    if show then
+        mainFrame.Visible = true
+        mainFrame.Size = UDim2.new(0, 0, 0, 0)
+        TweenService:Create(mainFrame, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = UDim2.new(0, 260, 0, 320)}):Play()
+        TweenService:Create(canvasGroup, TweenInfo.new(0.3), {GroupTransparency = 0}):Play()
+        openBtn.Visible = false
+    else
+        local t1 = TweenService:Create(mainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {Size = UDim2.new(0, 0, 0, 0)})
+        local t2 = TweenService:Create(canvasGroup, TweenInfo.new(0.2), {GroupTransparency = 1})
+        t1:Play()
+        t2:Play()
+        t1.Completed:Connect(function() 
+            mainFrame.Visible = false 
+            openBtn.Visible = true
+        end)
+    end
+end
+
+-- --- TÍTULO RGB RÁPIDO ---
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 50)
+title.Text = "Ryze V2"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.FredokaOne
+title.TextSize = 32
+title.Parent = canvasGroup
+
+-- Loop RGB Rápido
+task.spawn(function()
+    local c = 0
+    while true do
+        local rgb = Color3.fromHSV(c, 0.7, 1)
+        title.TextColor3 = rgb
+        btnUIStroke.Color = rgb
+        c = (c + 0.025) % 1
+        task.wait(0.01)
+    end
+end)
+
+local scroll = Instance.new("ScrollingFrame")
+scroll.Size = UDim2.new(1, -20, 1, -70)
+scroll.Position = UDim2.new(0, 10, 0, 60)
+scroll.BackgroundTransparency = 1
+scroll.BorderSizePixel = 0
+scroll.CanvasSize = UDim2.new(0, 0, 0, 300)
+scroll.ScrollBarThickness = 0
+scroll.Parent = canvasGroup
+
+local layout = Instance.new("UIListLayout") 
+layout.Parent = scroll
+layout.Padding = UDim.new(0, 8)
+layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+local function criarBtn(texto, cor)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(0.9, 0, 0, 45)
+    b.BackgroundColor3 = cor
+    b.Text = texto
+    b.TextColor3 = Color3.fromRGB(255, 255, 255)
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 14
+    b.Parent = scroll
+    Instance.new("UICorner", b)
+    return b
+end
+
+-- --- BOTÕES ---
+local btnEscudo = criarBtn("ANTI KILL", Color3.fromRGB(0, 120, 255))
+local btnGoBase = criarBtn("GO TP BASE", Color3.fromRGB(25, 25, 25))
+local btnTpSecret = criarBtn("TP SECRET", Color3.fromRGB(25, 25, 25))
+local btnTpCelestial = criarBtn("TP CELESTIAL", Color3.fromRGB(25, 25, 25))
+
+-- --- LÓGICA E SONS ---
+local escudoAtivo = false
+
+btnEscudo.MouseButton1Click:Connect(function()
+    playClickSound()
+    escudoAtivo = not escudoAtivo
+    btnEscudo.Text = escudoAtivo and "ANTI KILL: ON" or "ANTI KILL"
+    btnEscudo.BackgroundColor3 = escudoAtivo and Color3.fromRGB(0, 80, 200) or Color3.fromRGB(0, 120, 255)
+end)
+
+local function Teleport(pos)
+    playClickSound()
+    if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+        player.Character.HumanoidRootPart.CFrame = CFrame.new(pos + Vector3.new(0, 3, 0))
+    end
+end
+
+btnGoBase.MouseButton1Click:Connect(function() Teleport(Coords.Base) end)
+btnTpSecret.MouseButton1Click:Connect(function() Teleport(Coords.Secret) end)
+btnTpCelestial.MouseButton1Click:Connect(function() Teleport(Coords.Celestial) end)
+
+closeBtn.MouseButton1Click:Connect(function() toggleMenu(false) end)
+openBtn.MouseButton1Click:Connect(function() toggleMenu(true) end)
+
+-- Loop de Imortalidade Anti Kill
+RunService.Stepped:Connect(function()
+    local char = player.Character
+    if char and char:FindFirstChild("Humanoid") and escudoAtivo then
+        local hum = char.Humanoid
+        local root = char.HumanoidRootPart
+        hum.Health = math.huge
+        hum:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+        for _, p in ipairs(char:GetChildren()) do if p:IsA("BasePart") then p.CanTouch = false end end
+        for _, obj in ipairs(workspace:GetDescendants()) do
+            if obj:IsA("BasePart") and (obj.Name:lower():find("tsunami") or obj.Color == Color3.fromRGB(0, 162, 255)) then
+                if (obj.Position - root.Position).Magnitude < 75 then obj:Destroy() end
+            end
+        end
+    end
+end)
